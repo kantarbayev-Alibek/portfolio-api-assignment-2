@@ -1,0 +1,1275 @@
+{
+  "info": {
+    "name": "Personal Portfolio API",
+    "description": "Run all three folders in order. The collection creates sample resources, checks responses, and removes the sample data.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3000",
+      "type": "string"
+    },
+    {
+      "key": "profileId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "skillId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Profile CRUD",
+      "item": [
+        {
+          "name": "Create profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test(\"Response is JSON\", () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+                  "});",
+                  "pm.test(\"Profile fields and Location match\", () => {",
+                  "  const profile = pm.response.json();",
+                  "  pm.expect(profile.name).to.equal(\"Sam Rivera\");",
+                  "  pm.expect(profile.email).to.equal(\"sam.rivera@example.com\");",
+                  "  pm.expect(profile.title).to.equal(\"Backend Developer\");",
+                  "  pm.expect(profile.biography).to.equal(\"I build APIs and write integration tests.\");",
+                  "  pm.expect(profile.id).to.be.a('string').and.not.be.empty;",
+                  "  pm.expect(profile.skills).to.eql([]);",
+                  "  pm.expect(pm.response.headers.get('Location')).to.equal(`/api/profiles/${profile.id}`);",
+                  "  pm.collectionVariables.set('profileId', profile.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sam Rivera\",\n  \"email\": \"sam.rivera@example.com\",\n  \"title\": \"Backend Developer\",\n  \"biography\": \"I build APIs and write integration tests.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List profiles",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response is JSON\", () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+                  "});",
+                  "pm.test(\"List contains the created profile\", () => {",
+                  "  const profiles = pm.response.json();",
+                  "  pm.expect(profiles).to.be.an('array');",
+                  "  const profile = profiles.find((item) => item.id === pm.collectionVariables.get('profileId'));",
+                  "  pm.expect(profile).to.be.an('object');",
+                  "  pm.expect(profile.email).to.equal('sam.rivera@example.com');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response is JSON\", () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+                  "});",
+                  "pm.test(\"Profile ID and fields match\", () => {",
+                  "  const profile = pm.response.json();",
+                  "  pm.expect(profile.id).to.equal(pm.collectionVariables.get('profileId'));",
+                  "  pm.expect(profile.name).to.equal(\"Sam Rivera\");",
+                  "  pm.expect(profile.email).to.equal(\"sam.rivera@example.com\");",
+                  "  pm.expect(profile.title).to.equal(\"Backend Developer\");",
+                  "  pm.expect(profile.biography).to.equal(\"I build APIs and write integration tests.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles/{{profileId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles",
+                "{{profileId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Replace profile fields",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response is JSON\", () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+                  "});",
+                  "pm.test(\"Updates fields while keeping the same ID\", () => {",
+                  "  const profile = pm.response.json();",
+                  "  pm.expect(profile.id).to.equal(pm.collectionVariables.get('profileId'));",
+                  "  pm.expect(profile.name).to.equal(\"Sam Rivera\");",
+                  "  pm.expect(profile.email).to.equal(\"sam.rivera@example.com\");",
+                  "  pm.expect(profile.title).to.equal(\"Software Engineer\");",
+                  "  pm.expect(profile.biography).to.equal(\"I build and maintain HTTP services.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sam Rivera\",\n  \"email\": \"sam.rivera@example.com\",\n  \"title\": \"Software Engineer\",\n  \"biography\": \"I build and maintain HTTP services.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles/{{profileId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles",
+                "{{profileId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Read updated profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response is JSON\", () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+                  "});",
+                  "pm.test(\"Update is visible on the next GET\", () => {",
+                  "  const profile = pm.response.json();",
+                  "  pm.expect(profile.name).to.equal(\"Sam Rivera\");",
+                  "  pm.expect(profile.email).to.equal(\"sam.rivera@example.com\");",
+                  "  pm.expect(profile.title).to.equal(\"Software Engineer\");",
+                  "  pm.expect(profile.biography).to.equal(\"I build and maintain HTTP services.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles/{{profileId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles",
+                "{{profileId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', () => pm.response.to.have.status(204));",
+                  "pm.test(\"Response has no body\", () => {",
+                  "  pm.expect(pm.response.text()).to.equal('');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles/{{profileId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles",
+                "{{profileId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get deleted profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test(\"Response is JSON\", () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+                  "});",
+                  "pm.test(\"Error code is PROFILE_NOT_FOUND\", () => {",
+                  "  const error = pm.response.json().error;",
+                  "  pm.expect(error.code).to.equal('PROFILE_NOT_FOUND');",
+                  "  pm.expect(error.message).to.be.a('string').and.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles/{{profileId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles",
+                "{{profileId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Skill CRUD",
+      "item": [
+        {
+          "name": "Create parent profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test(\"Response is JSON\", () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+                  "});",
+                  "pm.test(\"Profile fields and Location match\", () => {",
+                  "  const profile = pm.response.json();",
+                  "  pm.expect(profile.name).to.equal(\"Sam Rivera\");",
+                  "  pm.expect(profile.email).to.equal(\"sam.rivera@example.com\");",
+                  "  pm.expect(profile.title).to.equal(\"Backend Developer\");",
+                  "  pm.expect(profile.biography).to.equal(\"I build APIs and write integration tests.\");",
+                  "  pm.expect(profile.id).to.be.a('string').and.not.be.empty;",
+                  "  pm.expect(profile.skills).to.eql([]);",
+                  "  pm.expect(pm.response.headers.get('Location')).to.equal(`/api/profiles/${profile.id}`);",
+                  "  pm.collectionVariables.set('profileId', profile.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sam Rivera\",\n  \"email\": \"sam.rivera@example.com\",\n  \"title\": \"Backend Developer\",\n  \"biography\": \"I build APIs and write integration tests.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add skill",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test(\"Response is JSON\", () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+                  "});",
+                  "pm.test(\"Skill name, ID and Location match\", () => {",
+                  "  const skill = pm.response.json();",
+                  "  pm.expect(skill.name).to.equal('Express.js');",
+                  "  pm.expect(skill.id).to.be.a('string').and.not.be.empty;",
+                  "  const path = `/api/profiles/${pm.collectionVariables.get('profileId')}/skills/${skill.id}`;",
+                  "  pm.expect(pm.response.headers.get('Location')).to.equal(path);",
+                  "  pm.collectionVariables.set('skillId', skill.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Express.js\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles/{{profileId}}/skills",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles",
+                "{{profileId}}",
+                "skills"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List skills",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response is JSON\", () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+                  "});",
+                  "pm.test(\"List contains the created skill\", () => {",
+                  "  pm.expect(pm.response.json()).to.eql([{ id: pm.collectionVariables.get('skillId'), name: 'Express.js' }]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles/{{profileId}}/skills",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles",
+                "{{profileId}}",
+                "skills"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get skill",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response is JSON\", () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+                  "});",
+                  "pm.test(\"Skill ID and name match\", () => {",
+                  "  pm.expect(pm.response.json()).to.eql({ id: pm.collectionVariables.get('skillId'), name: 'Express.js' });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles/{{profileId}}/skills/{{skillId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles",
+                "{{profileId}}",
+                "skills",
+                "{{skillId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Rename skill",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response is JSON\", () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+                  "});",
+                  "pm.test(\"Skill name changed and ID stayed the same\", () => {",
+                  "  pm.expect(pm.response.json()).to.eql({ id: pm.collectionVariables.get('skillId'), name: 'Node.js' });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Node.js\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles/{{profileId}}/skills/{{skillId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles",
+                "{{profileId}}",
+                "skills",
+                "{{skillId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update profile with a skill",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response is JSON\", () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+                  "});",
+                  "pm.test(\"Profile update preserves its skills\", () => {",
+                  "  pm.expect(pm.response.json().skills).to.eql([{ id: pm.collectionVariables.get('skillId'), name: 'Node.js' }]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sam Rivera\",\n  \"email\": \"sam.rivera@example.com\",\n  \"title\": \"Software Engineer\",\n  \"biography\": \"I build and maintain HTTP services.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles/{{profileId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles",
+                "{{profileId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete skill",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', () => pm.response.to.have.status(204));",
+                  "pm.test(\"Response has no body\", () => {",
+                  "  pm.expect(pm.response.text()).to.equal('');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles/{{profileId}}/skills/{{skillId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles",
+                "{{profileId}}",
+                "skills",
+                "{{skillId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List skills after deletion",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response is JSON\", () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+                  "});",
+                  "pm.test(\"Skill list is empty\", () => {",
+                  "  pm.expect(pm.response.json()).to.eql([]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles/{{profileId}}/skills",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles",
+                "{{profileId}}",
+                "skills"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get deleted skill",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test(\"Response is JSON\", () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+                  "});",
+                  "pm.test(\"Error code is SKILL_NOT_FOUND\", () => {",
+                  "  const error = pm.response.json().error;",
+                  "  pm.expect(error.code).to.equal('SKILL_NOT_FOUND');",
+                  "  pm.expect(error.message).to.be.a('string').and.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles/{{profileId}}/skills/{{skillId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles",
+                "{{profileId}}",
+                "skills",
+                "{{skillId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete parent profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', () => pm.response.to.have.status(204));",
+                  "pm.test(\"Response has no body\", () => {",
+                  "  pm.expect(pm.response.text()).to.equal('');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles/{{profileId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles",
+                "{{profileId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List skills of deleted profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test(\"Response is JSON\", () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+                  "});",
+                  "pm.test(\"Error code is PROFILE_NOT_FOUND\", () => {",
+                  "  const error = pm.response.json().error;",
+                  "  pm.expect(error.code).to.equal('PROFILE_NOT_FOUND');",
+                  "  pm.expect(error.message).to.be.a('string').and.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles/{{profileId}}/skills",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles",
+                "{{profileId}}",
+                "skills"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Validation and routing errors",
+      "item": [
+        {
+          "name": "Create profile with missing fields",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response is JSON\", () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+                  "});",
+                  "pm.test(\"Error code is VALIDATION_ERROR\", () => {",
+                  "  const error = pm.response.json().error;",
+                  "  pm.expect(error.code).to.equal('VALIDATION_ERROR');",
+                  "  pm.expect(error.message).to.be.a('string').and.not.be.empty;",
+                  "  pm.expect(error.fields.email).to.be.a('string').and.not.be.empty;",
+                  "  pm.expect(error.fields.title).to.be.a('string').and.not.be.empty;",
+                  "  pm.expect(error.fields.biography).to.be.a('string').and.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Only a name\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create profile with invalid email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response is JSON\", () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+                  "});",
+                  "pm.test(\"Error code is VALIDATION_ERROR\", () => {",
+                  "  const error = pm.response.json().error;",
+                  "  pm.expect(error.code).to.equal('VALIDATION_ERROR');",
+                  "  pm.expect(error.message).to.be.a('string').and.not.be.empty;",
+                  "  pm.expect(error.fields.email).to.be.a('string').and.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sam Rivera\",\n  \"email\": \"invalid\",\n  \"title\": \"Backend Developer\",\n  \"biography\": \"I build APIs and write integration tests.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create profile with malformed JSON",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response is JSON\", () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+                  "});",
+                  "pm.test(\"Error code is INVALID_REQUEST\", () => {",
+                  "  const error = pm.response.json().error;",
+                  "  pm.expect(error.code).to.equal('INVALID_REQUEST');",
+                  "  pm.expect(error.message).to.be.a('string').and.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create profile with an array",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response is JSON\", () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+                  "});",
+                  "pm.test(\"Error code is VALIDATION_ERROR\", () => {",
+                  "  const error = pm.response.json().error;",
+                  "  pm.expect(error.code).to.equal('VALIDATION_ERROR');",
+                  "  pm.expect(error.message).to.be.a('string').and.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[]",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create profile for update validation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test(\"Response is JSON\", () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+                  "});",
+                  "pm.test(\"Profile fields and Location match\", () => {",
+                  "  const profile = pm.response.json();",
+                  "  pm.expect(profile.name).to.equal(\"Sam Rivera\");",
+                  "  pm.expect(profile.email).to.equal(\"sam.rivera@example.com\");",
+                  "  pm.expect(profile.title).to.equal(\"Backend Developer\");",
+                  "  pm.expect(profile.biography).to.equal(\"I build APIs and write integration tests.\");",
+                  "  pm.expect(profile.id).to.be.a('string').and.not.be.empty;",
+                  "  pm.expect(profile.skills).to.eql([]);",
+                  "  pm.expect(pm.response.headers.get('Location')).to.equal(`/api/profiles/${profile.id}`);",
+                  "  pm.collectionVariables.set('profileId', profile.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sam Rivera\",\n  \"email\": \"sam.rivera@example.com\",\n  \"title\": \"Backend Developer\",\n  \"biography\": \"I build APIs and write integration tests.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Replace profile with incomplete body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response is JSON\", () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+                  "});",
+                  "pm.test(\"Error code is VALIDATION_ERROR\", () => {",
+                  "  const error = pm.response.json().error;",
+                  "  pm.expect(error.code).to.equal('VALIDATION_ERROR');",
+                  "  pm.expect(error.message).to.be.a('string').and.not.be.empty;",
+                  "  pm.expect(error.fields.name).to.be.a('string').and.not.be.empty;",
+                  "  pm.expect(error.fields.email).to.be.a('string').and.not.be.empty;",
+                  "  pm.expect(error.fields.biography).to.be.a('string').and.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Engineer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles/{{profileId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles",
+                "{{profileId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create skill with blank name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response is JSON\", () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+                  "});",
+                  "pm.test(\"Error code is VALIDATION_ERROR\", () => {",
+                  "  const error = pm.response.json().error;",
+                  "  pm.expect(error.code).to.equal('VALIDATION_ERROR');",
+                  "  pm.expect(error.message).to.be.a('string').and.not.be.empty;",
+                  "  pm.expect(error.fields.name).to.be.a('string').and.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"  \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles/{{profileId}}/skills",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles",
+                "{{profileId}}",
+                "skills"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Read profile after invalid update",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response is JSON\", () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+                  "});",
+                  "pm.test(\"Rejected updates leave the original fields and skills\", () => {",
+                  "  const profile = pm.response.json();",
+                  "  pm.expect(profile.name).to.equal(\"Sam Rivera\");",
+                  "  pm.expect(profile.email).to.equal(\"sam.rivera@example.com\");",
+                  "  pm.expect(profile.title).to.equal(\"Backend Developer\");",
+                  "  pm.expect(profile.biography).to.equal(\"I build APIs and write integration tests.\");",
+                  "  pm.expect(profile.skills).to.eql([]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles/{{profileId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles",
+                "{{profileId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Remove validation fixture",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', () => pm.response.to.have.status(204));",
+                  "pm.test(\"Response has no body\", () => {",
+                  "  pm.expect(pm.response.text()).to.equal('');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles/{{profileId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles",
+                "{{profileId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Call an unknown route",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test(\"Response is JSON\", () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+                  "});",
+                  "pm.test(\"Error code is ROUTE_NOT_FOUND\", () => {",
+                  "  const error = pm.response.json().error;",
+                  "  pm.expect(error.code).to.equal('ROUTE_NOT_FOUND');",
+                  "  pm.expect(error.message).to.be.a('string').and.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/unknown",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "unknown"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
